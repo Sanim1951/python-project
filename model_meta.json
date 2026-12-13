@@ -1,0 +1,95 @@
+{
+  "version": "v1.1",
+  "model": "RandomForest",
+  "features": [
+    "pm25",
+    "pm10",
+    "no2",
+    "o3",
+    "temp",
+    "humidity",
+    "wind",
+    "rain",
+    "pressure",
+    "pm25_lag1",
+    "pm25_lag2",
+    "pm25_roll3",
+    "pm25_roll7",
+    "pm25_diff1",
+    "pm25_vs_avg7",
+    "pm10_ratio",
+    "doy_sin",
+    "doy_cos"
+  ],
+  "train_end": "2025-12-31",
+  "test_results": {
+    "LogisticRegression": {
+      "macro_f1": 0.728,
+      "accuracy": 0.761
+    },
+    "RandomForest": {
+      "macro_f1": 0.741,
+      "accuracy": 0.795
+    },
+    "GradientBoosting": {
+      "macro_f1": 0.703,
+      "accuracy": 0.751
+    }
+  },
+  "cv_results": {
+    "LogisticRegression": {
+      "cv_macro_f1": 0.532,
+      "best_params": {
+        "C": 1,
+        "class_weight": "balanced"
+      }
+    },
+    "RandomForest": {
+      "cv_macro_f1": 0.578,
+      "best_params": {
+        "max_depth": 12,
+        "min_samples_leaf": 1,
+        "n_estimators": 200
+      }
+    },
+    "GradientBoosting": {
+      "cv_macro_f1": 0.575,
+      "best_params": {
+        "learning_rate": 0.05,
+        "max_depth": 2,
+        "n_estimators": 200
+      }
+    }
+  },
+  "baseline_persistence": {
+    "macro_f1": 0.743,
+    "accuracy": 0.771,
+    "mae": 5.86
+  },
+  "bootstrap_f1_diff_95": [
+    -0.053,
+    0.05
+  ],
+  "regression_results": {
+    "Ridge": {
+      "cv_mae": 5.75,
+      "test_mae": 5.88,
+      "test_macro_f1_as_category": 0.748,
+      "test_accuracy_as_category": 0.788
+    },
+    "RandomForestRegressor": {
+      "cv_mae": 6.04,
+      "test_mae": 5.67,
+      "test_macro_f1_as_category": 0.733,
+      "test_accuracy_as_category": 0.781
+    }
+  },
+  "best_regressor": "Ridge",
+  "fresh_regression": {
+    "mae": 9.37,
+    "macro_f1_as_category": 0.475,
+    "accuracy_as_category": 0.588
+  },
+  "fresh_macro_f1": 0.39,
+  "fresh_accuracy": 0.559
+}

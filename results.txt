@@ -1,0 +1,34 @@
+Train 1240 | Test 297 | Fresh 34
+
+== Baselines ==
+Persistence (tomorrow = today) macro-F1: 0.743 acc: 0.771
+Majority class macro-F1: 0.163
+
+== Models (test set) ==
+LogisticRegression: macro-F1=0.755 acc=0.774
+RandomForest: macro-F1=0.725 acc=0.764
+GradientBoosting: macro-F1=0.666 acc=0.724
+
+Best model: LogisticRegression
+                         precision    recall  f1-score   support
+
+                   Good       0.69      0.93      0.79        61
+               Moderate       0.90      0.75      0.82       143
+              Unhealthy       0.78      0.80      0.79        45
+Unhealthy for Sensitive       0.61      0.62      0.62        48
+
+               accuracy                           0.77       297
+              macro avg       0.75      0.78      0.75       297
+           weighted avg       0.79      0.77      0.78       297
+
+Confusion matrix (rows=true, cols=pred), labels: ['Good', 'Moderate', 'Unhealthy', 'Unhealthy for Sensitive']
+[[ 57   4   0   0]
+ [ 26 107   0  10]
+ [  0   0  36   9]
+ [  0   8  10  30]]
+
+== Fresh-data test ==
+Fresh samples: 34 | macro-F1=0.438 acc=0.529
+Persistence baseline on fresh acc: 0.588
+
+Saved aqi_model.joblib and model_meta.json
