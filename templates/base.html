@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Chattogram AQI Predictor{% endblock %}</title>
+  <style>
+    body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:0;background:#f4f6f8;color:#1b2430}
+    nav{background:#12324a;padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+    nav a,nav button{color:#fff;text-decoration:none;background:none;border:0;font-size:15px;cursor:pointer}
+    nav .brand{font-weight:700;margin-right:12px}
+    nav .right{margin-left:auto;display:flex;gap:12px;align-items:center;color:#cfe}
+    main{max-width:1000px;margin:24px auto;padding:0 16px}
+    .card{background:#fff;border-radius:10px;padding:18px 22px;margin-bottom:18px;box-shadow:0 1px 4px #0001}
+    .msg{padding:10px 14px;border-radius:8px;margin-bottom:12px;background:#e3f4e8}
+    .msg.error{background:#fde7e7}
+    label{display:block;font-weight:600;margin-top:10px}
+    input,select{padding:7px;width:100%;max-width:340px;box-sizing:border-box}
+    .help{font-size:12px;color:#667}
+    .errorlist{color:#b00020;list-style:none;padding:0;margin:4px 0}
+    button.btn,a.btn{background:#1769aa;color:#fff;padding:9px 18px;border:0;border-radius:6px;
+      cursor:pointer;text-decoration:none;display:inline-block;margin-top:14px;font-size:15px}
+    table{border-collapse:collapse;width:100%;font-size:14px}
+    th,td{border-bottom:1px solid #e1e5ea;padding:6px 8px;text-align:left}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 18px}
+    .cat{font-size:26px;font-weight:700}
+  </style>
+  {% block head %}{% endblock %}
+</head>
+<body>
+<nav>
+  <a class="brand" href="/">AQI Predictor</a>
+  <a href="/analysis/">Data Story</a>
+  <a href="/predict/">Predict</a>
+  <a href="/predict/batch/">Batch CSV</a>
+  <a href="/predict/live/">Live</a>
+  <a href="/predict/history/">History</a>
+  <a href="/predict/model-card/">Model Card</a>
+  <span class="right">
+    {% if user.is_authenticated %}
+      <span>{{ user.username }}{% if user.profile %} ({{ user.profile.role }}){% endif %}</span>
+      <form method="post" action="{% url 'accounts:logout' %}" style="display:inline">{% csrf_token %}<button>Logout</button></form>
+    {% else %}
+      <a href="{% url 'accounts:login' %}">Login</a>
+      <a href="{% url 'accounts:register' %}">Register</a>
+    {% endif %}
+  </span>
+</nav>
+<main>
+  {% for m in messages %}<div class="msg {{ m.tags }}">{{ m }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

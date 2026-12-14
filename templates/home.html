@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h1>Will the air be safe tomorrow in Chattogram?</h1>
+  <p><b>Context:</b> Air pollution is a serious public-health issue in Bangladesh, but people usually only see
+  today's reading. This site explains the pattern in the data and predicts tomorrow's AQI category.</p>
+  <p><a class="btn" href="/analysis/">See the data story</a>
+     <a class="btn" href="/predict/">Make a prediction</a></p>
+  {% if not user.is_authenticated %}<p class="help">You need to <a href="{% url 'accounts:login' %}">log in</a> to make or view predictions.</p>{% endif %}
+</div>
+{% endblock %}
