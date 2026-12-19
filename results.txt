@@ -1,34 +1,64 @@
 Train 1240 | Test 297 | Fresh 34
 
-== Baselines ==
-Persistence (tomorrow = today) macro-F1: 0.743 acc: 0.771
-Majority class macro-F1: 0.163
+== Baselines (test set) ==
+Persistence (tomorrow = today): macro-F1=0.743 acc=0.771 MAE=5.86 ug/m3
+Majority class ('Moderate' always): macro-F1=0.163
 
-== Models (test set) ==
-LogisticRegression: macro-F1=0.755 acc=0.774
-RandomForest: macro-F1=0.725 acc=0.764
-GradientBoosting: macro-F1=0.666 acc=0.724
+== Classification models (tuned with TimeSeriesSplit on the training period) ==
+LogisticRegression: CV macro-F1=0.532 | TEST macro-F1=0.728 acc=0.761 | best params {'C': 1, 'class_weight': 'balanced'}
+RandomForest: CV macro-F1=0.578 | TEST macro-F1=0.741 acc=0.795 | best params {'max_depth': 12, 'min_samples_leaf': 1, 'n_estimators': 200}
+GradientBoosting: CV macro-F1=0.575 | TEST macro-F1=0.703 acc=0.751 | best params {'learning_rate': 0.05, 'max_depth': 2, 'n_estimators': 200}
 
-Best model: LogisticRegression
+Best model by cross-validation: RandomForest
                          precision    recall  f1-score   support
 
-                   Good       0.69      0.93      0.79        61
-               Moderate       0.90      0.75      0.82       143
-              Unhealthy       0.78      0.80      0.79        45
-Unhealthy for Sensitive       0.61      0.62      0.62        48
+                   Good       0.90      0.74      0.81        61
+               Moderate       0.81      0.95      0.88       143
+              Unhealthy       0.78      0.69      0.73        45
+Unhealthy for Sensitive       0.60      0.50      0.55        48
 
-               accuracy                           0.77       297
-              macro avg       0.75      0.78      0.75       297
-           weighted avg       0.79      0.77      0.78       297
+               accuracy                           0.79       297
+              macro avg       0.77      0.72      0.74       297
+           weighted avg       0.79      0.79      0.79       297
 
 Confusion matrix (rows=true, cols=pred), labels: ['Good', 'Moderate', 'Unhealthy', 'Unhealthy for Sensitive']
-[[ 57   4   0   0]
- [ 26 107   0  10]
- [  0   0  36   9]
- [  0   8  10  30]]
+[[ 45  16   0   0]
+ [  5 136   0   2]
+ [  0   0  31  14]
+ [  0  15   9  24]]
+
+Model minus persistence baseline, macro-F1 difference: 95% interval [-0.053, +0.050]
+-> contains 0: NOT clearly better than the baseline
+
+Feature importance (tree model):
+pm25            0.194
+pm10            0.123
+pm25_roll3      0.089
+pm25_lag1       0.068
+pm25_roll7      0.066
+pm25_diff1      0.048
+o3              0.045
+pm25_lag2       0.040
+pm25_vs_avg7    0.040
+doy_cos         0.040
+pressure        0.035
+temp            0.035
+pm10_ratio      0.034
+humidity        0.034
+doy_sin         0.029
+wind            0.028
+no2             0.028
+rain            0.025
+
+== Regression check: tomorrow's PM2.5 (MAE, lower is better) ==
+Persistence baseline MAE on test: 5.86
+Ridge: CV MAE=5.75 | TEST MAE=5.88 | as categories: macro-F1=0.748 acc=0.788
+RandomForestRegressor: CV MAE=6.04 | TEST MAE=5.67 | as categories: macro-F1=0.733 acc=0.781
 
 == Fresh-data test ==
-Fresh samples: 34 | macro-F1=0.438 acc=0.529
-Persistence baseline on fresh acc: 0.588
+Fresh samples: 34 | classifier (RandomForest): macro-F1=0.390 acc=0.559
+Persistence baseline on fresh: macro-F1=0.572 acc=0.588 MAE=10.73
+Regression (Ridge) on fresh: MAE=9.37 | as categories: macro-F1=0.475 acc=0.588
+Note: with only 34 fresh days, one wrong day changes accuracy by 2.9 percentage points.
 
-Saved aqi_model.joblib and model_meta.json
+Saved aqi_model.joblib, aqi_regressor.joblib and model_meta.json

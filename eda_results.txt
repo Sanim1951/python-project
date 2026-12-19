@@ -1,0 +1,94 @@
+Raw shape: (1543, 10)
+Missing values:
+ date        0
+temp        0
+humidity    0
+wind        0
+rain        0
+pressure    0
+pm25        0
+pm10        0
+no2         0
+o3          0
+dtype: int64
+Clean shape: (1543, 15)
+
+Q1 Yearly mean PM2.5:
+ year
+2022    29.8
+2023    31.0
+2024    28.2
+2025    25.9
+2026    27.8
+Name: pm25, dtype: float64
+
+Q2 Monthly mean PM2.5:
+ month
+1     64.1
+2     53.5
+3     36.5
+4     29.6
+5     19.0
+6     15.4
+7      9.5
+8     11.5
+9     12.8
+10    25.9
+11    29.8
+12    42.8
+Name: pm25, dtype: float64
+
+Q3 Season means:
+ season
+Winter          53.5
+Pre-monsoon     28.3
+Monsoon         12.3
+Post-monsoon    27.7
+Name: pm25, dtype: float64
+
+Q4 Category share (%):
+ category
+Good                       14.6
+Moderate                   54.1
+Unhealthy for Sensitive    19.3
+Unhealthy                  11.9
+Very Unhealthy              0.0
+Hazardous                   0.0
+Name: proportion, dtype: float64
+
+Q5 corr(wind, pm25): -0.395
+
+Q6 PM2.5 rainy vs dry:
+ rainy
+False    39.7
+True     14.3
+Name: pm25, dtype: float64
+
+Q7 Weekday means:
+ dow
+Monday       28.6
+Tuesday      28.9
+Wednesday    28.5
+Thursday     28.3
+Friday       28.2
+Saturday     28.2
+Sunday       28.3
+Name: pm25, dtype: float64
+
+Q8 corr(today, tomorrow): 0.906
+
+Q9 Days above WHO 15 ug/m3: 62.8%
+
+Q10 Correlation with PM2.5:
+ pm25        1.00
+pm10        0.95
+no2         0.31
+o3          0.75
+temp       -0.64
+humidity   -0.56
+wind       -0.40
+rain       -0.32
+pressure    0.65
+Name: pm25, dtype: float64
+
+Done. See charts/ folder and chattogram_daily_clean.csv
