@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Data Story{% endblock %}
+{% block head %}<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<style>.chart{height:360px}.insight{margin:0 0 4px}.interp{background:#fff8e1;padding:8px 12px;border-radius:6px}
+.filter{float:right}</style>{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>The story of Chattogram's air</h1>
+  <h3>1. Context</h3>
+  <p>{{ total }} days of modelled air-quality and weather data for Chattogram. Average PM2.5 is
+  <b>{{ avg|floatformat:1 }} µg/m³</b>, and <b>{{ above_who }}%</b> of days exceed the WHO daily guideline of 15 µg/m³.</p>
+  <p><i>Data source: Open-Meteo (CAMS atmospheric model), not ground sensors.</i></p>
+</div>
+
+<h2>2. Key findings</h2>
+
+
+<div class="card"><h3 class="insight" id="t-yearly"></h3><div id="c-yearly" class="chart"></div>
+  <p class="interp">Average PM2.5 stays between about 26 and 31 µg/m³ in every year, so there is no clear improvement or worsening over time. 2023 is the highest (31.0), but 2022 covers only August to December and 2026 only January to October, so those two bars are not full years. The yearly average also hides the big seasonal swings shown in the next charts.</p></div>
+
+<div class="card">
+  <select class="filter" id="year-monthly"><option value="">All years</option>{% for y in years %}<option>{{ y }}</option>{% endfor %}</select>
+  <h3 class="insight" id="t-monthly"></h3><div id="c-monthly" class="chart"></div>
+  <p class="interp">PM2.5 is highest in January (64.1) and lowest in July (9.5), about 6.7 times lower. The pattern is U-shaped: high from December to February, falling through spring, low from June to September and rising again from October. This is probably linked to the dry winter and the monsoon rain, but this chart alone cannot prove the cause. Residents should be most careful from December to February.</p></div>
+
+<div class="card"><h3 class="insight" id="t-season"></h3><div id="c-season" class="chart"></div>
+  <p class="interp">Winter has the highest average PM2.5 (about 53.5 µg/m³), around 4.3 times the monsoon level (about 12). Pre-monsoon and post-monsoon are in between (about 28 each). Winter is therefore the season that needs the most care for outdoor activity.</p></div>
+
+<div class="card">
+  <select class="filter" id="year-category"><option value="">All years</option>{% for y in years %}<option>{{ y }}</option>{% endfor %}</select>
+  <h3 class="insight" id="t-category"></h3><div id="c-category" class="chart"></div>
+  <p class="interp">Moderate is the most common category (54.1% of days). Unhealthy for Sensitive makes up 19.3% and Unhealthy about 12%, so roughly three in ten days are unhealthy at least for sensitive groups. Good days are only about 15%, and Very Unhealthy and Hazardous never appear in this dataset.</p></div>
+
+<div class="card"><h3 class="insight" id="t-wind"></h3><div id="c-wind" class="chart"></div>
+  <p class="interp">The correlation between wind speed and PM2.5 is about -0.42, a moderate negative relationship, so windier days tend to have lower PM2.5. Above about 15 km/h almost every day stays below about 35 µg/m³, while the highest values happen on calmer days (under about 12 km/h). Wind may carry pollution away, but correlation does not prove cause. This chart shows a random sample of days, so the number can change slightly when the page is reloaded.</p></div>
+
+<div class="card"><h3 class="insight" id="t-rain"></h3><div id="c-rain" class="chart"></div>
+  <p class="interp">Average PM2.5 is 14.3 µg/m³ on rainy days (more than 1 mm) and 39.7 on dry days, almost three times lower. Rain may wash particles out of the air. However, most rain falls in the monsoon, when pollution is already low, so part of this gap comes from the season and not only from the rain.</p></div>
+
+<div class="card">
+  <select class="filter" id="year-timeseries"><option value="">All years</option>{% for y in years %}<option>{{ y }}</option>{% endfor %}</select>
+  <h3 class="insight" id="t-timeseries"></h3><div id="c-timeseries" class="chart"></div>
+  <p class="interp">Every winter shows a high peak, between about 80 and 125 µg/m³, and PM2.5 falls close to the WHO guideline of 15 in the monsoon months. PM2.5 is above that guideline on 62.8% of all days. The 2026 data follows the same cycle, and values start rising again in late 2026. One day near the end of 2022 drops to almost zero, which may be a data error.</p></div>
+
+<div class="card">
+  <h2>3. What should the audience do?</h2>
+  <p>1. From December to February, check the air-quality forecast before going out, because these are the most polluted months.<br>
+2. On Unhealthy for Sensitive days or worse, children, older adults and people with asthma or heart conditions should reduce outdoor activity, and everyone should avoid hard exercise outside on Unhealthy days.<br>
+3. Use the <a href="/predict/">prediction page</a> to plan one day ahead, and take extra care on calm, dry days, when pollution tends to be higher.</p>
+</div>
+
+<script>
+const BASE = "{% url 'analysis:story' %}api/";
+const colors = {bar: "#1769aa", warn: "#d9534f"};
+
+async function load(name, year) {
+  const url = BASE + name + "/" + (year ? "?year=" + encodeURIComponent(year) : "");
+  const res = await fetch(url);
+  if (!res.ok) { document.getElementById("t-" + name).textContent = "No data for this selection"; return null; }
+  const d = await res.json();
+  document.getElementById("t-" + name).textContent = d.insight;
+  return d;
+}
+const layout = (extra) => Object.assign({margin: {t: 20, l: 50, r: 20, b: 50}}, extra || {});
+
+async function drawBar(name, yTitle, year) {
+  const d = await load(name, year); if (!d) return;
+  Plotly.newPlot("c-" + name, [{type: "bar", x: d.x, y: d.y, marker: {color: colors.bar}}],
+                 layout({yaxis: {title: yTitle}}), {responsive: true});
+}
+async function drawWind() {
+  const d = await load("wind"); if (!d) return;
+  Plotly.newPlot("c-wind", [{type: "scatter", mode: "markers", x: d.x, y: d.y, opacity: 0.5,
+                 marker: {size: 5, color: colors.bar}}],
+                 layout({xaxis: {title: "Wind speed (km/h)"}, yaxis: {title: "PM2.5 (µg/m³)"}}), {responsive: true});
+}
+async function drawTimeseries(year) {
+  const d = await load("timeseries", year); if (!d) return;
+  Plotly.newPlot("c-timeseries", [{type: "scatter", mode: "lines", x: d.x, y: d.y, line: {color: colors.warn}}],
+    layout({yaxis: {title: "PM2.5 (µg/m³)"}, shapes: [{type: "line", xref: "paper", x0: 0, x1: 1,
+            y0: d.who, y1: d.who, line: {dash: "dash", color: "#555"}}]}), {responsive: true});
+}
+
+drawBar("yearly", "PM2.5 (µg/m³)");
+drawBar("monthly", "PM2.5 (µg/m³)");
+drawBar("season", "PM2.5 (µg/m³)");
+drawBar("category", "% of days");
+drawWind();
+drawBar("rain", "PM2.5 (µg/m³)");
+drawTimeseries();
+
+document.getElementById("year-monthly").onchange = e => drawBar("monthly", "PM2.5 (µg/m³)", e.target.value);
+document.getElementById("year-category").onchange = e => drawBar("category", "% of days", e.target.value);
+document.getElementById("year-timeseries").onchange = e => drawTimeseries(e.target.value);
+</script>
+{% endblock %}
