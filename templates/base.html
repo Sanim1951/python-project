@@ -50,5 +50,9 @@
   {% for m in messages %}<div class="msg {{ m.tags }}">{{ m }}</div>{% endfor %}
   {% block content %}{% endblock %}
 </main>
+<footer style="text-align:center;padding:16px;font-size:13px;color:#667">
+  <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a> ·
+  Air quality: Copernicus Atmosphere Monitoring Service (CAMS), via Open-Meteo
+</footer>
 </body>
 </html>
