@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Batch prediction{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Batch prediction from a CSV</h2>
+  <p>Upload <b>consecutive daily rows</b> (at least 8) with these columns:<br>
+  <code>{{ columns|join:", " }}</code></p>
+  <p><a href="{% url 'predictor:template_csv' %}">Download an example file</a></p>
+  <form method="post" enctype="multipart/form-data">{% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn">Upload and predict</button>
+  </form>
+</div>
+<div class="card">
+  <h3>Your recent batches</h3>
+  <table><tr><th>When</th><th>File</th><th>Rows</th><th>Accuracy</th><th></th></tr>
+  {% for j in jobs %}
+    <tr><td>{{ j.created_at|date:"d M Y H:i" }}</td><td>{{ j.original_name }}</td><td>{{ j.row_count }}</td>
+        <td>{% if j.accuracy is not None %}{{ j.accuracy|floatformat:3 }}{% else %}-{% endif %}</td>
+        <td><a href="{% url 'predictor:batch_detail' j.pk %}">Open</a></td></tr>
+  {% empty %}<tr><td colspan="5">No batches yet.</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Batch {{ job.pk }}{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Batch result: {{ job.original_name }}</h2>
+  <p>{{ job.row_count }} rows predicted with model {{ job.model_version }}.
+  {% if job.accuracy is not None %}Accuracy against the real next day (where known): <b>{{ job.accuracy|floatformat:3 }}</b>{% endif %}</p>
+  <a class="btn" href="{% url 'predictor:batch_download' job.pk %}">Download result CSV</a>
+</div>
+<div class="card">
+  <table>
+    <tr><th>Date</th><th>PM2.5</th><th>Predicted next day</th><th>Confidence</th></tr>
+    {% for p in preds %}
+      <tr><td>{{ p.input_data.date }}</td><td>{{ p.input_data.pm25|floatformat:1 }}</td>
+          <td>{{ p.predicted_category }}</td><td>{{ p.confidence|floatformat:2 }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}
