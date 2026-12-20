@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Model Card{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Model card</h1>
+  <h3>What the model does</h3>
+  <p>Predicts the <b>next day's AQI category</b> (US EPA PM2.5 categories) for Chattogram from today's
+  pollutant and weather readings plus recent PM2.5 history. It is a classification model inside a scikit-learn pipeline.</p>
+  <table>
+    <tr><th>Version</th><td>{{ meta.version }}</td></tr>
+    <tr><th>Selected model</th><td>{{ meta.model }}</td></tr>
+    <tr><th>Trained on data up to</th><td>{{ meta.train_end }}</td></tr>
+    <tr><th>Features</th><td>{{ meta.features|join:", " }}</td></tr>
+  </table>
+</div>
+
+<div class="card">
+  <h3>Data used</h3>
+  <p>{{ records }} daily records for Chattogram in the database. Source: Open-Meteo weather archive and air-quality API
+  (CAMS atmospheric model). <b>These are modelled values, not ground-sensor measurements.</b></p>
+</div>
+
+<div class="card">
+  <h3>Results on the test set (2026, time-based split)</h3>
+  <table><tr><th>Model</th><th>Macro F1</th><th>Accuracy</th></tr>
+  {% for name, r in tests.items %}<tr><td>{{ name }}</td><td>{{ r.macro_f1 }}</td><td>{{ r.accuracy }}</td></tr>{% endfor %}
+  {% if meta.baseline_persistence %}<tr><td><b>Baseline: tomorrow = today</b></td><td>{{ meta.baseline_persistence.macro_f1 }}</td><td>{{ meta.baseline_persistence.accuracy }}</td></tr>{% endif %}</table>
+  {% if meta.bootstrap_f1_diff_95 %}<p>Difference to the baseline in macro-F1 (95% interval from resampling): {{ meta.bootstrap_f1_diff_95.0 }} to {{ meta.bootstrap_f1_diff_95.1 }}. If this range includes 0, the model is not clearly better than the baseline.</p>{% endif %}
+  <h3>Results on fresh data (never used for training or analysis)</h3>
+  <p>Macro F1: <b>{{ meta.fresh_macro_f1 }}</b> &nbsp; Accuracy: <b>{{ meta.fresh_accuracy }}</b></p>
+  <p>WRITE YOUR OWN EXPLANATION of why fresh-data performance differs from the test set
+  (seasonal shift, small sample, and so on).</p>
+</div>
+
+<div class="card">
+  <h3>Known limitations</h3>
+  <ul>
+    <li>One city, daily resolution only.</li>
+    <li>Air-quality values are modelled, so real sensors may differ.</li>
+    <li>Rare high-pollution categories have few examples, so predictions for them are less reliable.</li>
+    <li>Performance can drop when the season or the data source changes.</li>
+  </ul>
+  <h3>Possible bias and misuse</h3>
+  <ul>
+    <li>Do not use it as the only basis for health decisions. It is not medical advice.</li>
+    <li>Areas or periods that are under-represented in the data may be predicted less accurately.</li>
+    <li>WRITE YOUR OWN ADDITIONAL POINTS.</li>
+  </ul>
+</div>
+{% endblock %}
