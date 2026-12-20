@@ -1,3 +1,5 @@
+from datetime import date, timedelta
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
@@ -32,7 +34,10 @@ def live_predict(request):
             messages.error(request, str(exc))
         else:
             last = table.iloc[-1]
-            result = {"based_on": last["date"], "category": last["predicted_next_day_category"],
+            based_on = last["date"]
+            for_date = (date.fromisoformat(based_on) + timedelta(days=1)).isoformat()
+            result = {"based_on": based_on, "for_date": for_date,
+                      "category": last["predicted_next_day_category"],
                       "confidence": float(last["confidence"]), "pm25": float(last["pm25"])}
             Prediction.objects.create(
                 user=request.user, source="live",

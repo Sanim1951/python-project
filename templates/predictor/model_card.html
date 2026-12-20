@@ -28,8 +28,7 @@
   {% if meta.bootstrap_f1_diff_95 %}<p>Difference to the baseline in macro-F1 (95% interval from resampling): {{ meta.bootstrap_f1_diff_95.0 }} to {{ meta.bootstrap_f1_diff_95.1 }}. If this range includes 0, the model is not clearly better than the baseline.</p>{% endif %}
   <h3>Results on fresh data (never used for training or analysis)</h3>
   <p>Macro F1: <b>{{ meta.fresh_macro_f1 }}</b> &nbsp; Accuracy: <b>{{ meta.fresh_accuracy }}</b></p>
-  <p>WRITE YOUR OWN EXPLANATION of why fresh-data performance differs from the test set
-  (seasonal shift, small sample, and so on).</p>
+  <p>On the 34 fresh days (late October to November 2026), the Random Forest scored macro-F1 0.390 and accuracy 0.559, much lower than on the test set (0.741 and 0.795). The simple baseline "tomorrow = today" also dropped, from 0.771 to 0.588 accuracy, so this period was harder for every method, not only for the model. The baseline's average error in PM2.5 was 10.7 µg/m³ on the fresh days against 5.9 on the test set, which means PM2.5 changed much more from one day to the next. This is probably because October to November is the change from the post-monsoon to the winter season, when pollution rises quickly. With only 34 days, one wrong day changes accuracy by about 3 percentage points, and the Random Forest was only one day behind the baseline (0.559 against 0.588), so this difference is not meaningful. On macro-F1 the model (0.390) is also below the baseline (0.572), but with so few days some categories appear only a few times, so this score is unstable. The regression model (Ridge) was slightly better than the baseline on PM2.5 error (MAE 9.4 against 10.7).</p>
 </div>
 
 <div class="card">
@@ -44,7 +43,10 @@
   <ul>
     <li>Do not use it as the only basis for health decisions. It is not medical advice.</li>
     <li>Areas or periods that are under-represented in the data may be predicted less accurately.</li>
-    <li>WRITE YOUR OWN ADDITIONAL POINTS.</li>
+    <li>The model sometimes predicts a lower category than the real one. In the test set, 15 days of Unhealthy for Sensitive were predicted as Moderate, which can give false reassurance to people who are sensitive to air pollution.</li>
+<li>Unhealthy for Sensitive is the weakest category (F1 0.55, recall 0.50), so about half of those days are missed.</li>
+<li>Very Unhealthy and Hazardous never appear in the dataset, so the model cannot predict them and must not be trusted for severe pollution events.</li>
+<li>The model uses modelled data on a 45 km grid for one city. It should not be used for other cities or for medical decisions.</li>
   </ul>
 </div>
 {% endblock %}
