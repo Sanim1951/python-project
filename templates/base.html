@@ -38,7 +38,7 @@
   <a href="/predict/model-card/">Model Card</a>
   <span class="right">
     {% if user.is_authenticated %}
-      <span>{{ user.username }}{% if user.profile %} ({{ user.profile.role }}){% endif %}</span>
+      <span>{{ user.username }}{% if user.is_superuser %} (admin){% elif user.profile %} ({{ user.profile.role }}){% endif %}</span>
       <form method="post" action="{% url 'accounts:logout' %}" style="display:inline">{% csrf_token %}<button>Logout</button></form>
     {% else %}
       <a href="{% url 'accounts:login' %}">Login</a>
