@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Live prediction{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Live prediction (Open-Meteo)</h2>
+  <p>Fetches the latest real weather and air-quality data for Chattogram and predicts the next day automatically.</p>
+  <form method="post">{% csrf_token %}<button class="btn">Fetch live data and predict</button></form>
+</div>
+{% if result %}
+<div class="card">
+  <p>Based on the last complete day (<b>{{ result.based_on }}</b>, PM2.5 {{ result.pm25|floatformat:1 }}):</p>
+  <div class="cat">{{ result.category }}</div>
+  <p>Confidence: {{ result.confidence|floatformat:2 }}</p>
+  <p class="help">Not medical advice. Modelled data.</p>
+</div>
+{% endif %}
+{% endblock %}
