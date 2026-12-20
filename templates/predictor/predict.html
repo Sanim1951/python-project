@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Predict{% endblock %}
+{% block content %}
+{% if result %}
+<div class="card">
+  <p>Predicted category for tomorrow</p>
+  <div class="cat">{{ result.category }}</div>
+  <p>Confidence: <b>{{ result.confidence|floatformat:"-2" }}</b> (0 to 1)</p>
+  <p>{{ result.advice }}</p>
+  <table>
+    <tr><th>Category</th><th>Probability</th></tr>
+    {% for c, p in result.probabilities.items %}<tr><td>{{ c }}</td><td>{{ p }}</td></tr>{% endfor %}
+  </table>
+  <p class="help">General information only. Not medical advice. The model uses modelled data for Chattogram.</p>
+</div>
+{% endif %}
+<div class="card">
+  <h2>Enter today's readings</h2>
+  <form method="post" novalidate>{% csrf_token %}
+    {{ form.non_field_errors }}
+    <div class="grid">
+    {% for f in form %}
+      <div>{{ f.label_tag }}{{ f }}{{ f.errors }}<span class="help">{{ f.help_text }}</span></div>
+    {% endfor %}
+    </div>
+    <button class="btn">Predict tomorrow</button>
+  </form>
+</div>
+{% endblock %}
