@@ -69,10 +69,10 @@ https://doi.org/10.5281/ZENODO.7970649
 
 ## 5. Cleaning (done in `eda.py`)
 
-- Duplicate dates removed and rows sorted by date.
-- Rows with negative PM2.5 or humidity outside 0 to 100 removed.
-- Raw rows: 1,543. Rows after cleaning: 15.
-- Seasons: Winter (Dec to Feb), Pre-monsoon (Mar to May), Monsoon (Jun to Sep), Post-monsoon (Oct to Nov).
+- Duplicate dates would be removed and rows sorted by date. No duplicates were found.
+- Rows with negative PM2.5 or humidity outside 0 to 100 would be removed. None were found.
+- No missing values in any column. Raw rows: 1,543 (10 columns). Rows after cleaning: 1,543.
+- The cleaned file has 15 columns: the 10 original columns plus category, year, month, dow and season.
 
 ## 6. Target: AQI category
 
